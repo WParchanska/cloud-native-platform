@@ -5,11 +5,11 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-os.environ["DB_HOST"] = "localhost"
-os.environ["DB_PORT"] = "5433"
-os.environ["DB_NAME"] = os.getenv("TEST_POSTGRES_DB")
-os.environ["DB_USER"] = os.getenv("TEST_POSTGRES_USER")
-os.environ["DB_PASSWORD"] = os.getenv("TEST_POSTGRES_PASSWORD")
+os.environ["DB_HOST"] = os.getenv("DB_HOST", "localhost")
+os.environ["DB_PORT"] = os.getenv("DB_PORT", "5433")
+os.environ["DB_NAME"] = os.getenv("DB_NAME", os.getenv("TEST_POSTGRES_DB", "platform_test_db"))
+os.environ["DB_USER"] = os.getenv("DB_USER", os.getenv("TEST_POSTGRES_USER", "test_user"))
+os.environ["DB_PASSWORD"] = os.getenv("DB_PASSWORD", os.getenv("TEST_POSTGRES_PASSWORD", "test_password"))
 
 
 @pytest.fixture(autouse=True)
