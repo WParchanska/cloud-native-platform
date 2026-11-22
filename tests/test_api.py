@@ -17,22 +17,14 @@ def test_health_check():
     assert response.json() == {"status": "healthy"}
 
 def test_create_user():
-    mock_connection = MagicMock()
-    mock_cursor = MagicMock()
-
-    mock_connection.__enter__.return_value = mock_connection
-    mock_connection.cursor.return_value = mock_cursor
-    mock_cursor.__enter__.return_value = mock_cursor
-
-    mock_cursor.fetchone.return_value = (
-        10,
-        "test_user",
-        "test@example.com",
-    )
 
     with patch(
-        "app.api.main.get_db_connection",
-        return_value=mock_connection,
+        "app.api.main.create_user",
+        return_value=(
+            10,
+            "test_user",
+            "test@example.com",
+        ),
     ):
         response = client.post(
             "/users",
@@ -48,7 +40,7 @@ def test_create_user():
         "username": "test_user",
         "email": "test@example.com",
     }
-
+    
 def test_create_user_invalid_email():
     response = client.post(
         "/users",
