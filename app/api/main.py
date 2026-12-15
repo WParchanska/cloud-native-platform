@@ -1,3 +1,5 @@
+import psycopg
+from app.database.connection import get_db_connection
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, EmailStr
 from app.repositories.user_repository import (
@@ -32,6 +34,26 @@ def root():
 @app.get("/health")
 def health_check():
     return {"status": "healthy"}
+
+
+@app.get("/health/live")
+def liveness_check():
+    return {"status": "alive"}
+
+
+@app.get("/health/ready")
+def readiness_check():
+    try:
+        conn = get_db_connection()
+        conn.close()
+
+        return {"status": "ready"}
+
+    except (psycopg.Error, RuntimeError):
+        raise HTTPException(
+            status_code=503,
+            detail="Database is unavailable",
+        )
 
 @app.get("/config-check")
 def config_check():
