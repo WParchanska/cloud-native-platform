@@ -62,10 +62,16 @@ spec:
 
           env:
             - name: DB_HOST
-              value: postgres
+              valueFrom:
+                configMapKeyRef:
+                  name: api-config
+                  key: DB_HOST
 
             - name: DB_PORT
-              value: "5432"
+              valueFrom:
+                configMapKeyRef:
+                  name: api-config
+                  key: DB_PORT
 
             - name: DB_NAME
               valueFrom:
