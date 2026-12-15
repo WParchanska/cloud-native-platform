@@ -19,14 +19,14 @@ jobs:
       DB_PORT: 5432
       DB_NAME: platform_test_db
       DB_USER: test_user
-      DB_PASSWORD: test_password
+      DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
 
     services:
       postgres:
         image: postgres:16
         env:
           POSTGRES_USER: test_user
-          POSTGRES_PASSWORD: test_password
+          POSTGRES_PASSWORD: ${{ secrets.DB_PASSWORD }}
           POSTGRES_DB: platform_test_db
         ports:
           - 5432:5432
