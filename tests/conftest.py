@@ -2,6 +2,8 @@ import os
 import psycopg
 import pytest
 from dotenv import load_dotenv
+from alembic import command
+from alembic.config import Config
 
 load_dotenv()
 
@@ -38,18 +40,5 @@ def clean_test_database():
 
 
 def pytest_configure():
-    with psycopg.connect(
-        host=os.getenv("DB_HOST"),
-        port=os.getenv("DB_PORT"),
-        dbname=os.getenv("DB_NAME"),
-        user=os.getenv("DB_USER"),
-        password=os.getenv("DB_PASSWORD"),
-) as conn:
-        with conn.cursor() as cur:
-            cur.execute("""
-                CREATE TABLE IF NOT EXISTS users (
-                    id SERIAL PRIMARY KEY,
-                    username VARCHAR(100) NOT NULL,
-                    email VARCHAR(255) NOT NULL
-                );
-            """)
+    alembic_cfg = Config("alembic.ini")
+    command.upgrade(alembic_cfg, "head")
