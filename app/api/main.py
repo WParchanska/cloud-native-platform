@@ -1,7 +1,10 @@
 import psycopg
+import json
 from app.database.connection import get_db_connection
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, EmailStr
+from app.redis_client import redis_client
+from app.repositories.job_repository import create_job, get_job_by_id
 from app.repositories.user_repository import (
     get_all_users,
     create_user,
@@ -23,6 +26,9 @@ app = FastAPI(
     version="1.0.0",
 )
 
+class JobRequest(BaseModel):
+    task: str
+    recipient: str
 
 @app.get("/")
 def root():
@@ -117,4 +123,40 @@ def delete_user(user_id: int):
     return {
         "message": "User deleted successfully",
         "id": deleted_user[0],
+    }
+
+@app.post("/jobs", status_code=202)
+def create_job_endpoint(job: JobRequest):
+    created_job = create_job(job.task, job.recipient)
+
+    job_data = {
+        "id": created_job[0],
+        "task": created_job[1],
+        "recipient": created_job[2],
+    }
+
+    redis_client.lpush("jobs", json.dumps(job_data))
+
+    return {
+        "status": "accepted",
+        "message": "Job added to queue",
+        "job": job_data,
+    }
+
+@app.get("/jobs/{job_id}")
+def get_job(job_id: int):
+    job = get_job_by_id(job_id)
+
+    if job is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Job not found",
+        )
+
+    return {
+        "id": job[0],
+        "task": job[1],
+        "recipient": job[2],
+        "status": job[3],
+        "created_at": job[4],
     }

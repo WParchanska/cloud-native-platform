@@ -7,3 +7,4 @@ httpx
 python-dotenv
 alembic
 sqlalchemy
+redis==8.2.1
